@@ -6,10 +6,14 @@ import { X, Heart, Users, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import StatementOfWorkForm from "../../services/_components/statement-of-work-form";
+import LoginModal from "@/components/auth/LoginModal";
+import { useSession } from "next-auth/react";
 import { cn } from "@/lib/utils"; // assuming you have this helper
 
 export default function FavouritesContainer() {
   const [isOpen, setIsOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const { data: session, status } = useSession();
   const team = useTeamStore((state) => state.team);
   const removeMember = useTeamStore((state) => state.removeMember);
 
@@ -117,10 +121,16 @@ export default function FavouritesContainer() {
                   </p>
                   <Button
                     size="lg"
-                    onClick={() => setIsOpen(true)}
+                    onClick={() => {
+                      if (status !== "authenticated") {
+                        setLoginOpen(true);
+                        return;
+                      }
+                      setIsOpen(true);
+                    }}
                     className="bg-white text-[#00383B] hover:bg-gray-100 font-semibold text-lg px-10 py-6 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
                   >
-                    Start My SOW
+                    Start Project
                     <ArrowRight className="ml-2 w-5 h-5" />
                   </Button>
                 </div>
@@ -129,6 +139,9 @@ export default function FavouritesContainer() {
           )}
         </div>
       </div>
+
+      {/* Login Modal (if unauthenticated) */}
+      <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
 
       {/* SOW Modal */}
       <StatementOfWorkForm open={isOpen} onOpenChange={setIsOpen} />

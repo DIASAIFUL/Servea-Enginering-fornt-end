@@ -8,12 +8,11 @@ interface TeamState {
   addMember: (member: UserItem) => void;
   removeMember: (_id: string) => void;
   clearTeam: () => void;
+  removeMultipleMembers?: (ids: string[]) => void;
 }
 
 export const useTeamStore = create<TeamState>((set) => ({
-  team: typeof window !== "undefined" 
-    ? JSON.parse(localStorage.getItem("myTeam") || "[]") 
-    : [],
+  team: [],
   
   addMember: (member: UserItem) =>
     set((state) => {
@@ -35,8 +34,22 @@ export const useTeamStore = create<TeamState>((set) => ({
     return { team: [] };
   },
   removeMultipleMembers: (ids: string[]) => {
-  set((state) => ({
-    team: state.team.filter((member) => !ids.includes(member._id)),
-  }));
-},
+    set((state) => ({
+      team: state.team.filter((member) => !ids.includes(member._id)),
+    }));
+  },
 }));
+
+// Populate initial team from localStorage on client only to avoid
+// server/client hydration mismatches (server renders []). This runs
+// immediately on the client once this module is evaluated in the browser.
+if (typeof window !== "undefined") {
+  try {
+    const saved = JSON.parse(localStorage.getItem("myTeam") || "[]");
+    if (Array.isArray(saved) && saved.length > 0) {
+      useTeamStore.setState({ team: saved });
+    }
+  } catch (e) {
+    // ignore malformed data
+  }
+}

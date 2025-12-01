@@ -391,7 +391,7 @@ export function Navbar() {
                 variant="outline"
                 className="border border-[#00383B] text-[#00383B] hover:bg-transparent text-[16px]"
               >
-                Start My Project
+                Start Your Project
               </Button>
             </Link>
 
